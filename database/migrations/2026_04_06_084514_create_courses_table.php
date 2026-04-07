@@ -16,12 +16,12 @@ return new class extends Migration
             $table->string('title');
             $table->string('code')->unique();
             $table->integer('units');
-            $table->integer('level'); // course level
+            $table->foreignId('level_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('semester_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
     }
-
-    /**
+        /**
      * Reverse the migrations.
      */
     public function down(): void
