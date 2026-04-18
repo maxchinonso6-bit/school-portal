@@ -30,10 +30,10 @@ class AuthenticatedSessionController extends Controller
 
         // Role-based redirect
         if (auth()->user()->role === 'admin') {
-            return redirect('/admin/dashboard');
+            return redirect()->route('admin.dashboard');
         }
 
-        return redirect('/student/dashboard');
+        return redirect()->route('student.dashboard');
     }
 
     /**

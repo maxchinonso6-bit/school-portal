@@ -12,9 +12,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+    $table->id();
+    
+
+    // Link to users table (one-to-one)
+    $table->foreignId('user_id')
+          ->unique()
+          ->constrained()
+          ->cascadeOnDelete();
+
+    // Unique matriculation number
+    $table->string('matric_number')
+          ->unique();
+    $table->foreignId('level_id')->constrained()->cascadeOnDelete();
+    $table->timestamps();
+});
     }
 
     /**

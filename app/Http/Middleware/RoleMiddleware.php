@@ -7,12 +7,16 @@ use Illuminate\Http\Request;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, $role)
-    {
-        if (!$request->user() || $request->user()->role !== $role) {
-            abort(403, 'Unauthorized');
-        }
-
-        return $next($request);
+public function handle(Request $request, Closure $next, $role)
+{
+    if (!$request->user()) {
+        return redirect()->route('login');
     }
+
+    if ($request->user()->role !== $role) {
+        return redirect('/')->with('error', 'Unauthorized access');
+    }
+
+    return $next($request);
+}
 }
