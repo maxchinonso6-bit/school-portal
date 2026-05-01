@@ -11,11 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('semesters', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->timestamps();
-    });
+        Schema::table('students', function (Blueprint $table) {
+            $table->dropForeign(['user_id']);
+            $table->dropColumn('user_id');
+        });
     }
 
     /**
@@ -23,6 +22,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('semesters');
+        Schema::table('students', function (Blueprint $table) {
+            //
+        });
     }
 };

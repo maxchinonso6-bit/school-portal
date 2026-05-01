@@ -6,10 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Semester extends Model
 {
-    public function courses()
+protected $fillable = ['session_id', 'name'];
+
+public function session()
+    {
+        return $this->belongsTo(Session::class);
+    } 
+public function courses()
 {
     return $this->hasMany(Course::class);
 }
-    protected $fillable = ['name'];
     public $timestamps = false; // optional if you don't have created_at/updated_at
 }

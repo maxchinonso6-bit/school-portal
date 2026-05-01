@@ -1,59 +1,80 @@
 <?php
 
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Result;
+
 class Student extends Model
 {
     protected $fillable = [
-        'user_id',
-        'matric_number'
+        'name',
+        'matric_number',
+        'user_id' 
     ];
 
-    /**
-     * Booted method
-     * Handles ONLY student-related concerns (not course assignment)
-     */
     protected static function booted()
     {
-        // Auto-generate matric number if not provided
         static::creating(function ($student) {
+
             if (!$student->matric_number) {
-                $student->matric_number = 'MAT' . rand(1000, 9999);
+                do {
+                    $matric = 'MAT' . mt_rand(10000, 99999);
+                } while (self::where('matric_number', $matric)->exists());
+
+                $student->matric_number = $matric;
             }
+
         });
     }
 
-    /**
-     * Relationships
-     */
+ 
 
-    // Link to User
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Student has many level records (history)
-    public function studentLevels()
+    /**
+     * Academic history per session (THIS is your core)
+     */
+    public function sessions()
     {
-        return $this->hasMany(StudentLevel::class);
+        return $this->hasMany(StudentSession::class);
     }
+
+    /**
+     * Results (should later be tied to assignments)
+     */
     public function results()
     {
         return $this->hasMany(Result::class);
     }
 
-    public function currentLevel()
-    {
-        return $this->studentLevels()
-            ->whereNull('ended_at')
-            ->first()?->level;
-    }
-
-    // Courses through enrollments
+    /**
+     * Courses through enrollments
+     */
     public function courses()
     {
         return $this->belongsToMany(Course::class, 'enrollments');
+    }
+
+    /**
+     * Get current academic record
+     */
+    public function currentSession()
+    {
+        return $this->sessions()
+            ->whereHas('session', function ($q) {
+                $q->where('is_active', true);
+            })
+            ->first();
+    }
+
+    /**
+     * Get current level
+     */
+    public function currentLevel()
+    {
+        return $this->currentSession()?->level;
     }
 }

@@ -10,13 +10,12 @@ return new class extends Migration
     {
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->string('code');
-            $table->integer('units');
-            $table->foreignId('level_id')->constrained()->cascadeOnDelete();
-            $table->timestamps();
 
-            $table->unique(['code', 'level_id']);
+            $table->string('title');
+            $table->string('code')->unique();
+            $table->unsignedTinyInteger('units');
+
+            $table->timestamps();
         });
     }
 

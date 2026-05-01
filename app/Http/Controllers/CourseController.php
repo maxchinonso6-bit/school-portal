@@ -4,32 +4,33 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Http\Request;
-use App\Services\RankingService;
 
 class CourseController extends Controller
 {
+    public function index()
+    {
+        $courses = Course::orderBy('code')->get();
+
+        return view('admin.courses.index', compact('courses'));
+    }
+
+    public function create()
+    {
+        return view('admin.courses.create');
+    }
+
     public function store(Request $request)
     {
-        $this->authorize('create', Course::class);
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'code' => 'required|string|max:50|unique:courses,code',
+            'units' => 'required|integer|min:1|max:10',
+        ]);
 
-    $data = $request->validate([
-        'code' => 'required',
-        'units' => 'required|integer',
-        'level_id' => 'required|exists:levels,id',
-        'semester_id' => 'required|exists:semesters,id',
-    ]);
+        Course::create($data);
 
-    Course::create($data);
-
-        return back()->with('success', 'Course created successfully');
+        return redirect()
+            ->route('admin.courses.index')
+            ->with('success', 'Course created successfully');
     }
-        public function leaderboard($courseId)
-        {
-            $data = RankingService::forCourse($courseId);
-
-            return response()->json([
-                'course_id' => $courseId,
-                'leaderboard' => $data
-            ]);
-        }
 }

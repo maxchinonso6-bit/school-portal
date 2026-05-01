@@ -6,28 +6,40 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('results', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('semester_id')->constrained()->cascadeOnDelete();
-            $table->integer('score');
 
-            $table->unique(['student_id', 'course_id', 'semester_id']);
+            $table->id();
+
+            $table->foreignId('student_id')
+                  ->constrained()
+                  ->cascadeOnDelete();
+
+            $table->foreignId('course_assignment_id')
+                  ->constrained()
+                  ->cascadeOnDelete();
+
+            $table->integer('ca_score')->default(0);
+
+            $table->integer('exam_score')->default(0);
+
+            $table->integer('total')->default(0);
+
+            $table->string('grade')->nullable();
+
+            $table->integer('grade_point')->default(0);
 
             $table->timestamps();
+
+            $table->unique([
+                'student_id',
+                'course_assignment_id'
+            ]);
+
         });
-        
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('results');
